@@ -11,13 +11,11 @@ import { useBaseMenuItem, BaseMenuItemProps } from "../MenuItem/BaseMenuItem";
 
 export type CustomMenuItemProps = LinkableProps & BaseMenuItemProps;
 
-export const CustomMenuItem: ReactFC<CustomMenuItemProps> = ({
+const DesktopCustomMenuItem: ReactFC<CustomMenuItemProps> = ({
   href,
   external,
   ...props
 }) => {
-  const { isMobile } = useKitzeUI();
-  const { responsive } = useCustomMenu();
   const {
     Component,
     href: linkHref,
@@ -26,25 +24,6 @@ export const CustomMenuItem: ReactFC<CustomMenuItemProps> = ({
     href,
     external,
   });
-
-  // If we're on mobile and responsive is enabled, use VaulMenuItem
-  if (isMobile && responsive) {
-    return (
-      <VaulMenuItem
-        href={href}
-        icon={props.icon as any}
-        title={props.children as string}
-        onClick={props.onClick}
-        inlineConfirm={props.inlineConfirm}
-        closeOnClick
-        classNames={{
-          root: props.className,
-          icon: props.iconClassName,
-        }}
-      />
-    );
-  }
-
   const { itemProps, renderContent } = useBaseMenuItem(props);
 
   const MenuItem = (
@@ -53,7 +32,7 @@ export const CustomMenuItem: ReactFC<CustomMenuItemProps> = ({
     </DropdownMenuPrimitive.Item>
   );
 
-  if (Component) {
+  if (Component && !props.disabled) {
     return (
       <Component href={linkHref} {...linkProps}>
         {MenuItem}
@@ -62,4 +41,33 @@ export const CustomMenuItem: ReactFC<CustomMenuItemProps> = ({
   }
 
   return MenuItem;
+};
+
+export const CustomMenuItem: ReactFC<CustomMenuItemProps> = (props) => {
+  const { isMobile } = useKitzeUI();
+  const { responsive } = useCustomMenu();
+
+  if (isMobile && responsive) {
+    return (
+      <VaulMenuItem
+        href={props.href}
+        external={props.external}
+        icon={props.icon as any}
+        title={props.children}
+        onClick={props.onClick}
+        disabled={props.disabled}
+        variant={props.variant}
+        hint={props.hint}
+        inlineConfirm={props.inlineConfirm}
+        closeOnClick
+        classNames={{
+          root: props.className ?? props.classNames?.root,
+          icon: props.iconClassName ?? props.classNames?.icon,
+          title: props.classNames?.content,
+        }}
+      />
+    );
+  }
+
+  return <DesktopCustomMenuItem {...props} />;
 };

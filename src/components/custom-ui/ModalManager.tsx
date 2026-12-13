@@ -1,11 +1,15 @@
-import { Modal, ModalProps } from "./Modal";
+"use client";
+
+import { ModalProps } from "./Modal";
 import { ResponsiveModal } from "./ResponsiveModal";
 import { CustomAlert } from "./CustomAlert";
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   memo,
 } from "react";
@@ -110,65 +114,59 @@ const ModalList = memo(function ModalList({
 
 const AlertList = memo(function AlertList({
   alerts,
-  onClose,
+  onSettle,
 }: {
   alerts: AlertConfig[];
-  onClose: (id: string) => void;
+  onSettle: (alert: AlertConfig, outcome: "confirm" | "cancel") => void;
 }) {
   return (
     <>
-      {alerts.map(
-        ({
-          id,
-          message,
-          onOkay,
-          onCancel,
-          title,
-          actionText,
-          cancelText,
-          isOpen,
-        }) => (
-          <CustomAlert
-            key={id}
-            open={isOpen}
-            onOpenChange={(open) => {
-              if (!open) {
-                onCancel?.();
-                onClose(id);
-              }
-            }}
-            title={title}
-            description={message}
-            actionText={actionText}
-            cancelText={cancelText}
-            onAction={() => {
-              onOkay?.();
-              onClose(id);
-            }}
-            onCancel={() => {
-              onCancel?.();
-              onClose(id);
-            }}
-          />
-        )
-      )}
+      {alerts.map((alert) => (
+        <CustomAlert
+          key={alert.id}
+          open={alert.isOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              onSettle(alert, "cancel");
+            }
+          }}
+          title={alert.title}
+          description={alert.message}
+          actionText={alert.actionText}
+          cancelText={alert.cancelText}
+          onAction={() => onSettle(alert, "confirm")}
+          onCancel={() => onSettle(alert, "cancel")}
+        />
+      ))}
     </>
   );
 });
 
+let idCounter = 0;
+const nextId = () => `km_${Date.now().toString(36)}_${++idCounter}`;
+
 export const ModalManager = memo(function ModalManager({
-  classNames,
   children,
 }: ModalManagerProps) {
   const [modals, setModals] = useState<ModalConfig[]>([]);
   const [alerts, setAlerts] = useState<AlertConfig[]>([]);
+  const settledAlertsRef = useRef<Set<string>>(new Set());
+  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map()
+  );
+
+  useEffect(() => {
+    return () => {
+      for (const timer of timersRef.current.values()) {
+        clearTimeout(timer);
+      }
+      timersRef.current.clear();
+    };
+  }, []);
 
   const openModal = useCallback((config: OpenModalProps) => {
-    const id = Math.random().toString(36).substring(7);
-    setModals((prev) => {
-      const newModals = [...prev, { ...config, id }];
-      return newModals;
-    });
+    const id = nextId();
+    setModals((prev) => [...prev, { ...config, id }]);
     return id;
   }, []);
 
@@ -177,21 +175,43 @@ export const ModalManager = memo(function ModalManager({
   }, []);
 
   const closeAllModals = useCallback(() => {
+    for (const timer of timersRef.current.values()) {
+      clearTimeout(timer);
+    }
+    timersRef.current.clear();
+    settledAlertsRef.current.clear();
     setModals([]);
     setAlerts([]);
   }, []);
 
-  const closeAlert = useCallback((id: string) => {
-    setAlerts((prev) =>
-      prev.map((alert) =>
-        alert.id === id ? { ...alert, isOpen: false } : alert
-      )
-    );
-    // Remove alert after animation
-    setTimeout(() => {
-      setAlerts((prev) => prev.filter((alert) => alert.id !== id));
-    }, 200);
-  }, []);
+  const settleAlert = useCallback(
+    (alert: AlertConfig, outcome: "confirm" | "cancel") => {
+      if (settledAlertsRef.current.has(alert.id)) {
+        return;
+      }
+      settledAlertsRef.current.add(alert.id);
+
+      setAlerts((prev) =>
+        prev.map((item) =>
+          item.id === alert.id ? { ...item, isOpen: false } : item
+        )
+      );
+
+      const timer = setTimeout(() => {
+        timersRef.current.delete(alert.id);
+        settledAlertsRef.current.delete(alert.id);
+        setAlerts((prev) => prev.filter((item) => item.id !== alert.id));
+      }, 200);
+      timersRef.current.set(alert.id, timer);
+
+      if (outcome === "confirm") {
+        alert.onOkay?.();
+      } else {
+        alert.onCancel?.();
+      }
+    },
+    []
+  );
 
   const showConfirm = useCallback(
     (config: {
@@ -202,7 +222,7 @@ export const ModalManager = memo(function ModalManager({
       actionText?: string;
       cancelText?: string;
     }) => {
-      const id = Math.random().toString(36).substring(7);
+      const id = nextId();
       setAlerts((prev) => [
         ...prev,
         {
@@ -254,7 +274,7 @@ export const ModalManager = memo(function ModalManager({
     <ModalContext.Provider value={contextValue}>
       {children}
       <ModalList modals={modals} onClose={closeModal} />
-      <AlertList alerts={alerts} onClose={closeAlert} />
+      <AlertList alerts={alerts} onSettle={settleAlert} />
     </ModalContext.Provider>
   );
 });

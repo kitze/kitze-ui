@@ -1,4 +1,4 @@
-import { ReactFC } from "@/types";
+import { useState } from "react";
 import { SegmentedControlProps } from "./SegmentedControl";
 import { VaulMenuItems, VaulMenuItemsProps } from "./VaulMenuItems";
 import { CustomVaul } from "./CustomVaul";
@@ -16,17 +16,34 @@ export const ResponsiveSegmentedControlMobile = <T extends string>({
   options,
   value,
   onChange,
+  disabled = false,
   vaulMenuItemsProps,
   closeOnClick = true,
 }: ResponsiveSegmentedControlMobileProps<T>) => {
+  const [open, setOpen] = useState(false);
   const selectedOption = options.find((opt) => opt.value === value);
-  const Icon = typeof selectedOption?.icon === "function" ? selectedOption.icon : undefined;
+  const iconComponent =
+    typeof selectedOption?.icon === "function"
+      ? selectedOption.icon
+      : undefined;
+  const iconNode =
+    selectedOption?.icon && typeof selectedOption.icon !== "function"
+      ? selectedOption.icon
+      : undefined;
 
   return (
     <CustomVaul
+      open={disabled ? false : open}
+      onOpenChange={(next) => {
+        if (!disabled) {
+          setOpen(next);
+        }
+      }}
       trigger={
         <CustomButton
-          leftIcon={Icon}
+          disabled={disabled}
+          leftIcon={iconComponent}
+          leftSide={iconNode}
           variant="ghost"
           className="w-full justify-between bg-foreground/5 dark:bg-foreground/10 hover:bg-foreground/10 dark:hover:bg-foreground/20"
         >
@@ -45,6 +62,7 @@ export const ResponsiveSegmentedControlMobile = <T extends string>({
             option={option}
             isSelected={option.value === value}
             onChange={onChange}
+            disabled={disabled}
             closeOnClick={closeOnClick}
           />
         ))}

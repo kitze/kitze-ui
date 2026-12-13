@@ -10,11 +10,16 @@ export interface ButtonClassNames {
   tooltip?: string;
 }
 
-export type ButtonColor = "primary" | "secondary" | "destructive";
+export type ButtonColor =
+  | "primary"
+  | "secondary"
+  | "destructive"
+  | (string & {});
 
 export interface ButtonProps extends LinkableProps {
   as?: React.ElementType;
   ref?: React.Ref<any>;
+  type?: "button" | "submit" | "reset";
   variant?: "default" | "outline" | "ghost";
   circle?: boolean;
   color?: ButtonColor;

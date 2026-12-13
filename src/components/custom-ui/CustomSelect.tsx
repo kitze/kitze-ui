@@ -10,6 +10,8 @@ import {
 import { useKitzeUI } from "../../context/KitzeUIContext";
 import { Spinner } from "../ui/Spinner";
 
+const EMPTY_VALUE_SENTINEL = "__kitze_ui_empty_select_value__";
+
 export type SelectOption = {
   value: string;
   label: string;
@@ -43,12 +45,13 @@ export const CustomSelect: ReactFC<CustomSelectProps> = ({
   classNames = {},
 }) => {
   const { isMobile } = useKitzeUI();
+  const hasEmptyOption = options.some((opt) => opt.value === "");
 
   if (isMobile && nativeOnMobile) {
     return (
       <div className="relative">
         <select
-          value={value}
+          value={value ?? ""}
           onChange={(e) => {
             onChange?.(e.target.value);
           }}
@@ -60,10 +63,14 @@ export const CustomSelect: ReactFC<CustomSelectProps> = ({
             classNames.nativeSelect
           )}
         >
-          {!value && <option value="">{placeholder}</option>}
+          {value === undefined && !hasEmptyOption && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
           {options.map((option) => (
             <option
-              key={option.value}
+              key={option.value === "" ? EMPTY_VALUE_SENTINEL : option.value}
               value={option.value}
               disabled={option.disabled}
             >
@@ -80,11 +87,18 @@ export const CustomSelect: ReactFC<CustomSelectProps> = ({
     );
   }
 
+  const radixValue =
+    value === "" && hasEmptyOption
+      ? EMPTY_VALUE_SENTINEL
+      : value === ""
+        ? undefined
+        : value;
+
   return (
     <Select
-      value={value}
+      value={radixValue}
       onValueChange={(v) => {
-        onChange?.(v);
+        onChange?.(v === EMPTY_VALUE_SENTINEL ? "" : v);
       }}
       disabled={disabled || loading}
     >
@@ -97,16 +111,20 @@ export const CustomSelect: ReactFC<CustomSelectProps> = ({
         )}
       </SelectTrigger>
       <SelectContent className={classNames.content}>
-        {options.map((option) => (
-          <SelectItem
-            key={option.value}
-            value={option.value}
-            disabled={option.disabled}
-            className={classNames.item}
-          >
-            {option.label}
-          </SelectItem>
-        ))}
+        {options.map((option) => {
+          const itemValue =
+            option.value === "" ? EMPTY_VALUE_SENTINEL : option.value;
+          return (
+            <SelectItem
+              key={itemValue}
+              value={itemValue}
+              disabled={option.disabled}
+              className={classNames.item}
+            >
+              {option.label}
+            </SelectItem>
+          );
+        })}
       </SelectContent>
     </Select>
   );

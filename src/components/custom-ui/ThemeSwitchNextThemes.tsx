@@ -14,8 +14,8 @@ export interface ThemeSwitchNextThemesProps {
 export const ThemeSwitchNextThemes: ReactFC<ThemeSwitchNextThemesProps> = ({
   className,
 }) => {
-  const { theme, setTheme } = useTheme();
-  const isDark = theme === "dark";
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const isDark = (resolvedTheme ?? theme) === "dark";
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
   const mounted = useMounted();
 

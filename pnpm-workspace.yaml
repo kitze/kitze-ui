@@ -5,3 +5,10 @@ minimumReleaseAge: 10080
 blockExoticSubdeps: true
 strictDepBuilds: true
 trustPolicy: no-downgrade
+trustPolicyExclude:
+  - chokidar@4.0.3
+  - semver@6.3.1
+  - tailwind-merge@2.6.0
+allowBuilds:
+  esbuild: true
+  sharp: false

@@ -5,7 +5,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { ReactFC } from "@/types";
 import { cn } from "@/cn";
 
-export const KanbanItem: ReactFC<{ id: string }> = ({ id, children }) => {
+export const KanbanItem: ReactFC<{ id: string; disabled?: boolean }> = ({
+  id,
+  disabled = false,
+  children,
+}) => {
   const {
     attributes,
     listeners,
@@ -13,7 +17,7 @@ export const KanbanItem: ReactFC<{ id: string }> = ({ id, children }) => {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({ id, disabled });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -25,9 +29,10 @@ export const KanbanItem: ReactFC<{ id: string }> = ({ id, children }) => {
       ref={setNodeRef}
       style={style}
       {...attributes}
-      {...listeners}
+      {...(disabled ? {} : listeners)}
       className={cn(
-        "!cursor-grab active:!cursor-grabbing touch-none transition-all duration-200",
+        !disabled && "!cursor-grab active:!cursor-grabbing touch-none",
+        "transition-all duration-200",
         isDragging && "opacity-0"
       )}
     >

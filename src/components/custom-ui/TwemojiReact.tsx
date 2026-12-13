@@ -4,10 +4,13 @@ import {
   Children,
   cloneElement,
   createElement,
+  isValidElement,
+  ReactElement,
   ReactNode,
+  Ref,
+  RefObject,
 } from "react";
 import twemoji from "@twemoji/api";
-import isEqual from "lodash.isequal";
 
 export interface TwemojiReactProps {
   children?: ReactNode;
@@ -16,6 +19,19 @@ export interface TwemojiReactProps {
   tag?: string;
 }
 
+const shallowEqualObjects = (
+  a: object | null | undefined,
+  b: object | null | undefined
+): boolean => {
+  if (Object.is(a, b)) return true;
+  if (!a || !b) return false;
+  const entriesA = Object.entries(a);
+  const entriesB = Object.entries(b);
+  if (entriesA.length !== entriesB.length) return false;
+  const mapB = new Map(entriesB);
+  return entriesA.every(([key, value]) => mapB.has(key) && Object.is(value, mapB.get(key)));
+};
+
 export const TwemojiReact = ({
   children,
   noWrapper = false,
@@ -23,63 +39,65 @@ export const TwemojiReact = ({
   tag = "div",
   ...other
 }: TwemojiReactProps) => {
-  const rootRef = useRef<HTMLElement>(null);
-  const childrenRefs = useRef<{ [key: string]: any }>({});
-  const prevPropsRef = useRef<TwemojiReactProps | null>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
+  const childNodesRef = useRef<Map<number, HTMLElement>>(new Map());
+  const prevRef = useRef<{
+    children: ReactNode;
+    noWrapper: boolean;
+    options: object;
+    tag: string;
+  } | null>(null);
 
-  const parseTwemoji = () => {
+  useEffect(() => {
+    const prev = prevRef.current;
+    const same =
+      prev !== null &&
+      Object.is(prev.children, children) &&
+      prev.noWrapper === noWrapper &&
+      prev.tag === tag &&
+      shallowEqualObjects(prev.options, options);
+
+    if (same) {
+      return;
+    }
+
     if (noWrapper) {
-      Object.values(childrenRefs.current).forEach((ref) => {
-        if (ref.current) {
-          twemoji.parse(ref.current, options);
+      for (const node of childNodesRef.current.values()) {
+        try {
+          twemoji.parse(node, options);
+        } catch (err) {
+          console.warn("Failed to parse individual twemoji:", err);
         }
-      });
+      }
     } else if (rootRef.current) {
       twemoji.parse(rootRef.current, options);
     }
-  };
 
-  useEffect(() => {
-    const currentProps = { children, noWrapper, options, tag };
-    if (!isEqual(currentProps, prevPropsRef.current)) {
-      try {
-        if (noWrapper) {
-          Object.values(childrenRefs.current).forEach((ref) => {
-            if (ref.current) {
-              try {
-                twemoji.parse(ref.current, options);
-              } catch (err) {
-                console.warn("Failed to parse individual twemoji:", err);
-              }
-            }
-          });
-        } else if (rootRef.current) {
-          twemoji.parse(rootRef.current, options);
-        }
-        prevPropsRef.current = currentProps;
-      } catch (error) {
-        console.warn("Failed to parse twemoji:", error);
-        // Let the error boundary handle the fallback
-        throw error;
-      }
-    }
+    prevRef.current = { children, noWrapper, options, tag };
   }, [children, noWrapper, options, tag]);
 
   if (noWrapper) {
     return (
       <>
         {Children.map(children, (child, index) => {
-          if (typeof child === "string") {
-            console.warn(
-              `Twemoji can't parse string child when noWrapper is set. Skipping child "${child}"`
-            );
+          if (!isValidElement<{ ref?: Ref<HTMLElement> }>(child)) {
             return child;
           }
-          if (!childrenRefs.current[index]) {
-            childrenRefs.current[index] = useRef(null);
-          }
-          return cloneElement(child as any, {
-            ref: childrenRefs.current[index],
+          const element = child as ReactElement<{ ref?: Ref<HTMLElement> }>;
+          const originalRef = element.props.ref;
+          return cloneElement(element, {
+            ref: (node: HTMLElement | null) => {
+              if (node) {
+                childNodesRef.current.set(index, node);
+              } else {
+                childNodesRef.current.delete(index);
+              }
+              if (typeof originalRef === "function") {
+                originalRef(node);
+              } else if (originalRef && typeof originalRef === "object") {
+                (originalRef as RefObject<HTMLElement | null>).current = node;
+              }
+            },
           });
         })}
       </>
@@ -87,6 +105,5 @@ export const TwemojiReact = ({
   }
 
   const elementProps = { ...other, ref: rootRef };
-  delete (elementProps as any).options;
   return createElement(tag, elementProps, children);
 };

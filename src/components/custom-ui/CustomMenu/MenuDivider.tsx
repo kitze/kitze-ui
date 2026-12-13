@@ -8,14 +8,12 @@ export type MenuDividerProps = {
 };
 
 export const MenuDivider: ReactFC<MenuDividerProps> = ({ className }) => {
-  const { responsive } = useCustomMenu();
+  const { isVaul } = useCustomMenu();
 
-  // If responsive is enabled, use a simple div for Vaul
-  if (responsive) {
+  if (isVaul) {
     return <div className={cn("my-1 h-px bg-border", className)} />;
   }
 
-  // Otherwise use Radix UI's DropdownMenuSeparator
   return (
     <DropdownMenuPrimitive.Separator
       className={cn("-mx-1 my-1 h-px bg-border", className)}

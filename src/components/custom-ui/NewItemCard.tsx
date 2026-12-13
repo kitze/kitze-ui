@@ -45,6 +45,7 @@ export const NewItemCard: ReactFC<NewItemCardProps> = ({
 
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={loading}
       className={cn(

@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 
 interface CustomMenuContextValue {
   responsive: boolean;
+  isVaul: boolean;
 }
 
 export const CustomMenuContext = createContext<CustomMenuContextValue | null>(

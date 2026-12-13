@@ -40,7 +40,7 @@ export const HoverableIcon: ReactFC<HoverableIconProps> = ({
         classNames.root
       )}
     >
-      <Icon className={cn(`w-${size} h-${size}`, classNames.icon)} />
+      <Icon size={size} className={cn(classNames.icon)} />
     </a>
   );
 

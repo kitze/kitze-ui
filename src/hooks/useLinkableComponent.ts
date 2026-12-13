@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { useOptionalKitzeUI } from "../context/KitzeUIContext";
 
 export interface LinkableProps {
   href?: string;
@@ -9,6 +9,7 @@ export interface LinkableProps {
 
 export function useLinkableComponent<T extends LinkableProps>(props: T) {
   const { href, external, ...rest } = props;
+  const kitzeUI = useOptionalKitzeUI();
 
   const linkProps = {
     ...rest,
@@ -18,7 +19,8 @@ export function useLinkableComponent<T extends LinkableProps>(props: T) {
     }),
   };
 
-  const Component = href ? (external ? "a" : Link) : undefined;
+  const InternalLink = kitzeUI?.LinkComponent ?? "a";
+  const Component = href ? (external ? "a" : InternalLink) : undefined;
 
   return {
     Component,

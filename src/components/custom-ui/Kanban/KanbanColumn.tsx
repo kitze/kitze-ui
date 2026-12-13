@@ -7,8 +7,9 @@ import {
 } from "@dnd-kit/sortable";
 import { cn } from "@/cn";
 import { JSX, memo, useState } from "react";
-import { KanbanColumnConfig, KanbanColumnId } from "./types";
+import { KanbanColumnConfig, KanbanColumnId, KanbanColumnProps } from "./types";
 import { KanbanItem } from "./KanbanItem";
+import { toColumnDndId, toItemDndId } from "./Kanban";
 import {
   TbPlus as IconPlus,
   TbChevronLeft as IconChevronLeft,
@@ -18,18 +19,6 @@ import { HelpTooltipIcon } from "../HelpTooltipIcon";
 import { ActionIcon } from "../ActionIcon";
 import { NewItemCard } from "../NewItemCard";
 
-type KanbanColumnProps<T extends KanbanColumnId> = {
-  config: KanbanColumnConfig<T>;
-  items: any[];
-  renderItem: (
-    item: any,
-    setDraggable: (isDraggable: boolean) => void
-  ) => React.ReactNode;
-  onAddNew?: () => void;
-  isOver?: boolean;
-  kanbanId: T;
-};
-
 export const KanbanColumn = memo(
   <T extends KanbanColumnId>({
     config,
@@ -37,10 +26,12 @@ export const KanbanColumn = memo(
     renderItem,
     onAddNew,
     isOver,
+    enableDragging = true,
     kanbanId,
   }: KanbanColumnProps<T>) => {
     const { setNodeRef } = useDroppable({
-      id: config.id,
+      id: toColumnDndId(config.id),
+      disabled: !enableDragging,
     });
     const [isCollapsed, setIsCollapsed] = usePersistableState<boolean>(
       `${kanbanId}_column_${config.id}_collapsed`,
@@ -151,11 +142,17 @@ export const KanbanColumn = memo(
               />
             )}
             <SortableContext
-              items={items.map((item) => item.id)}
+              items={items.map((item) => toItemDndId(item.id))}
               strategy={verticalListSortingStrategy}
             >
               {items.map((item) => (
-                <KanbanItem key={item.id} id={item.id}>
+                <KanbanItem
+                  key={item.id}
+                  id={toItemDndId(item.id)}
+                  disabled={
+                    !enableDragging || itemDraggableStates[item.id] === false
+                  }
+                >
                   {renderItem(item, (isDraggable) =>
                     setItemDraggable(item.id, isDraggable)
                   )}

@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["dist", "node_modules", "stories", ".storybook", "storybook-static", "tsup.config.ts"]
+}

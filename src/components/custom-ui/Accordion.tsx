@@ -32,6 +32,7 @@ export const Accordion: React.FC<AccordionProps> = ({
       {items.map((item, index) => (
         <div key={index} className={cn("pt-6", classNames.item)}>
           <button
+            type="button"
             onClick={() => setOpenIndex(openIndex === index ? null : index)}
             className={cn(
               "flex w-full items-start justify-between text-left",

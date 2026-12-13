@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from "@storybook/react";
+import { CustomMenu } from "@/components/custom-ui/CustomMenu/CustomMenu";
 import { CustomMenuItem } from "@/components/custom-ui/CustomMenu/CustomMenuItem";
 import {
   CustomMenuItemDelete,
@@ -19,7 +20,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
-    <div className="flex flex-col gap-2">
+    <CustomMenu
+      trigger={
+        <button type="button" className="rounded border px-3 py-1.5 text-sm">
+          Open Menu
+        </button>
+      }
+    >
       <CustomMenuItem>Basic Menu Item</CustomMenuItem>
       <CustomMenuItem icon={LuExternalLink}>With Icon</CustomMenuItem>
       <CustomMenuItem disabled>Disabled Menu Item</CustomMenuItem>
@@ -27,6 +34,6 @@ export const Default: Story = {
       <CustomMenuItemEdit>Custom Edit Text</CustomMenuItemEdit>
       <CustomMenuItemDelete />
       <CustomMenuItemDelete>Custom Delete Text</CustomMenuItemDelete>
-    </div>
+    </CustomMenu>
   ),
 };

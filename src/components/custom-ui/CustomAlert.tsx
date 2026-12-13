@@ -33,23 +33,8 @@ export const CustomAlert = ({
   onCancel,
   onAction,
 }: CustomAlertProps) => {
-  const handleOpenChange = (newOpen: boolean) => {
-    if (!newOpen) {
-      // Ensure we remove any lingering pointer-events styles
-      document.body.style.removeProperty("pointer-events");
-    }
-    onOpenChange?.(newOpen);
-  };
-
-  React.useEffect(() => {
-    return () => {
-      // Cleanup on unmount
-      document.body.style.removeProperty("pointer-events");
-    };
-  }, []);
-
   return (
-    <AlertDialog open={open} onOpenChange={handleOpenChange}>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

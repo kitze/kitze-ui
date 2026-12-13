@@ -1,4 +1,3 @@
-import { ReactFC } from "@/types";
 import { cn } from "@/cn";
 import { useClickWithConfirm } from "@/hooks/useClickWithConfirm";
 import { HelpTooltipIcon } from "@/components/custom-ui/HelpTooltipIcon";
@@ -27,7 +26,8 @@ export interface BaseMenuItemResult {
   itemProps: {
     className: string;
     disabled?: boolean;
-    onClick: (e: React.MouseEvent) => void;
+    onClick?: (e: React.MouseEvent) => void;
+    onSelect: (e: Event) => void;
     onPointerLeave: () => void;
   };
   renderContent: () => React.ReactNode;
@@ -53,13 +53,23 @@ export const useBaseMenuItem = (
   const { isConfirming, handleClick, resetConfirm } = useClickWithConfirm({
     onClick,
     inlineConfirm,
+    disabled,
   });
+
+  const handleSelect = (e: Event) => {
+    const executed = handleClick(e);
+    if (!executed) {
+      e.preventDefault();
+    }
+  };
 
   const handleClickWithPropagation = (e: React.MouseEvent) => {
     if (preventPropagation) {
       e.stopPropagation();
     }
-    handleClick();
+    if (disabled) {
+      e.preventDefault();
+    }
   };
 
   return {
@@ -75,6 +85,7 @@ export const useBaseMenuItem = (
       ),
       disabled,
       onClick: handleClickWithPropagation,
+      onSelect: handleSelect,
       onPointerLeave: resetConfirm,
     },
     renderContent: () => (

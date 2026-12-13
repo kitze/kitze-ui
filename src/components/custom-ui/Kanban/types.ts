@@ -30,8 +30,13 @@ export interface KanbanConfig<T extends KanbanColumnId> {
 export interface KanbanProps<T extends KanbanColumnId> {
   items: any[];
   config: KanbanConfig<T>;
-  renderItem: (item: any) => React.ReactNode;
+  renderItem: (
+    item: any,
+    setDraggable?: (isDraggable: boolean) => void
+  ) => React.ReactNode;
   enableDragging?: boolean;
+  /** Optional board-level namespace isolating persisted column collapse state across boards. */
+  boardId?: string;
 }
 
 export type KanbanColumnProps<T extends KanbanColumnId = KanbanColumnId> = {
@@ -43,5 +48,6 @@ export type KanbanColumnProps<T extends KanbanColumnId = KanbanColumnId> = {
   ) => React.ReactNode;
   onAddNew?: () => void;
   isOver?: boolean;
-  kanbanId: T;
+  enableDragging?: boolean;
+  kanbanId: string;
 };

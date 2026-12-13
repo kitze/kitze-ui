@@ -25,10 +25,12 @@ export const CustomMenu: ReactFC<CustomMenuProps> = ({
 }) => {
   const { isMobile } = useKitzeUI();
 
+  const isVaul = isMobile && responsive;
+
   // If we're on mobile and responsive is enabled, use Vaul
-  if (isMobile && responsive) {
+  if (isVaul) {
     return (
-      <CustomMenuContext.Provider value={{ responsive }}>
+      <CustomMenuContext.Provider value={{ responsive, isVaul: true }}>
         <CustomVaul
           trigger={<div>{trigger}</div>}
           classNames={{
@@ -43,7 +45,7 @@ export const CustomMenu: ReactFC<CustomMenuProps> = ({
 
   // Otherwise use the default DropdownMenu
   return (
-    <CustomMenuContext.Provider value={{ responsive }}>
+    <CustomMenuContext.Provider value={{ responsive, isVaul: false }}>
       <DropdownMenuPrimitive.Root>
         <DropdownMenuPrimitive.Trigger asChild>
           {trigger}

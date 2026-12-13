@@ -4,6 +4,8 @@ import { Modal, ModalProps } from "./Modal";
 import { CustomVaul, CustomVaulProps } from "./CustomVaul";
 import { useKitzeUI } from "../../context/KitzeUIContext";
 import { useControlledOpen } from "../../hooks/useControlledOpen";
+import { Button } from "../ui/Button/Button";
+import { cn } from "@/cn";
 
 export interface ResponsiveModalProps
   extends Pick<ModalProps, "size" | "classNames"> {
@@ -20,30 +22,95 @@ export interface ResponsiveModalProps
   customVaulProps?: CustomVaulProps;
 }
 
-export const ResponsiveModal: ReactFC<ResponsiveModalProps> = (props) => {
+export const ResponsiveModal: ReactFC<ResponsiveModalProps> = ({
+  trigger,
+  title,
+  children,
+  showCancel = false,
+  onCancel,
+  onSubmit,
+  submitText = "Submit",
+  cancelText = "Cancel",
+  open,
+  onOpenChange,
+  size,
+  classNames,
+  customVaulProps = {},
+}) => {
   const { isMobile } = useKitzeUI();
   const { isOpen, setIsOpen, close } = useControlledOpen({
-    open: props.open,
-    onOpenChange: props.onOpenChange,
+    open,
+    onOpenChange,
   });
 
-  const { customVaulProps = {} } = props;
+  const handleCancel = () => {
+    onCancel?.();
+    close();
+  };
+
+  const handleSubmit = () => {
+    onSubmit?.();
+  };
+
+  const hasFooter = Boolean(showCancel || onSubmit);
+  const footer = hasFooter ? (
+    <div
+      className={cn(
+        "flex items-center justify-end gap-2 pt-2",
+        classNames?.footer
+      )}
+    >
+      {showCancel && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleCancel}
+          className={classNames?.cancelButton}
+        >
+          {cancelText}
+        </Button>
+      )}
+      {onSubmit && (
+        <Button
+          type="button"
+          color="primary"
+          onClick={handleSubmit}
+          className={classNames?.submitButton}
+        >
+          {submitText}
+        </Button>
+      )}
+    </div>
+  ) : null;
 
   if (isMobile) {
     return (
       <CustomVaul
+        {...customVaulProps}
         open={isOpen}
         onOpenChange={setIsOpen}
-        trigger={props.trigger}
-        title={props.title}
-        {...customVaulProps}
+        trigger={trigger}
+        title={title}
       >
         <div className="space-y-4">
-          <div className="py-4">{props.children}</div>
+          <div className="py-4">{children}</div>
+          {footer}
         </div>
       </CustomVaul>
     );
   }
 
-  return <Modal {...props} />;
+  return (
+    <Modal
+      trigger={trigger}
+      title={title}
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      size={size}
+      classNames={classNames}
+      footer={footer}
+    >
+      {children}
+    </Modal>
+  );
 };

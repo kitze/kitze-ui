@@ -29,6 +29,7 @@ export const ThemeSwitch: ReactFC<ThemeSwitchProps> = ({
 
   return (
     <motion.button
+      type="button"
       onClick={toggleTheme}
       className={cn(
         "relative cursor-pointer h-[34px] w-[60px] rounded-2xl p-1 transition-colors duration-200",

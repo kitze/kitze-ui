@@ -35,8 +35,10 @@ export const Button: ReactFC<ButtonProps> = ({
   href,
   external,
   disabled = false,
+  type,
   as,
   tooltip,
+  onClick,
   ...props
 }) => {
   const {
@@ -44,6 +46,14 @@ export const Button: ReactFC<ButtonProps> = ({
     href: linkHref,
     linkProps,
   } = useLinkableComponent({ href, external, ...props });
+  const inactive = Boolean(disabled || loading);
+  const isNativeButton = Component === "button";
+  const resolvedVariantColor: "primary" | "secondary" | "destructive" =
+    color === "primary"
+      ? "primary"
+      : color === "destructive"
+        ? "destructive"
+        : "secondary";
 
   const colorMap: ColorMap = {
     destructive: "var(--color-red-500)",
@@ -89,6 +99,15 @@ export const Button: ReactFC<ButtonProps> = ({
     </>
   );
 
+  const handleClick = (e: React.MouseEvent) => {
+    if (inactive) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    onClick?.(e);
+  };
+
   const button = (
     <Component
       className={buttonVariants({
@@ -96,14 +115,27 @@ export const Button: ReactFC<ButtonProps> = ({
         size,
         shape: circle ? "circle" : "default",
         isIconButton: isIconOnly,
-        color,
-        class: cn(className, !circle && !isIconOnly && padding, gap),
+        color: resolvedVariantColor,
+        class: cn(
+          className,
+          !circle && !isIconOnly && padding,
+          gap,
+          !isNativeButton && inactive && "pointer-events-none opacity-50"
+        ),
       })}
       style={{ "--button-color": buttonColor, ...style } as React.CSSProperties}
-      href={linkHref}
-      {...(Component === "button" ? { disabled: disabled || loading } : {})}
       {...linkProps}
       {...props}
+      {...(isNativeButton
+        ? { type: type ?? "button", disabled: inactive }
+        : inactive
+          ? {
+              href: undefined,
+              "aria-disabled": true,
+              tabIndex: -1,
+            }
+          : { href: linkHref })}
+      onClick={handleClick}
     >
       {buttonContent}
     </Component>

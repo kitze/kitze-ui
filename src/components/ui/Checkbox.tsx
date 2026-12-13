@@ -24,41 +24,46 @@ export interface CheckboxProps
 export const Checkbox: ReactFC<CheckboxProps> = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
   CheckboxProps
->(({ className, label, id, classNames = {}, onChange, ...props }, ref) => (
-  <div className={cn("flex items-center space-x-2", classNames.root)}>
-    <CheckboxPrimitive.Root
-      ref={ref}
-      id={id}
-      className={cn(
-        "peer h-4 w-4 shrink-0 rounded-sm border border-primary shadow focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
-        className,
-        classNames.checkbox
+>(({ className, label, id, classNames = {}, onChange, ...props }, ref) => {
+  const generatedId = React.useId();
+  const resolvedId = id ?? generatedId;
+
+  return (
+    <div className={cn("flex items-center space-x-2", classNames.root)}>
+      <CheckboxPrimitive.Root
+        ref={ref}
+        id={resolvedId}
+        className={cn(
+          "peer h-4 w-4 shrink-0 rounded-sm border border-primary shadow focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+          className,
+          classNames.checkbox
+        )}
+        onCheckedChange={onChange}
+        {...props}
+      >
+        <CheckboxPrimitive.Indicator
+          className={cn(
+            "flex items-center justify-center text-current",
+            classNames.indicator
+          )}
+        >
+          <HiCheck className="h-4 w-4" />
+        </CheckboxPrimitive.Indicator>
+      </CheckboxPrimitive.Root>
+      {label && (
+        <label
+          htmlFor={resolvedId}
+          className={cn(
+            "text-sm font-medium leading-none",
+            "peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+            classNames.label
+          )}
+        >
+          {label}
+        </label>
       )}
-      onCheckedChange={onChange}
-      {...props}
-    >
-      <CheckboxPrimitive.Indicator
-        className={cn(
-          "flex items-center justify-center text-current",
-          classNames.indicator
-        )}
-      >
-        <HiCheck className="h-4 w-4" />
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
-    {label && (
-      <label
-        htmlFor={id}
-        className={cn(
-          "text-sm font-medium leading-none",
-          "peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-          classNames.label
-        )}
-      >
-        {label}
-      </label>
-    )}
-  </div>
-));
+    </div>
+  );
+});
 
 Checkbox.displayName = "Checkbox";

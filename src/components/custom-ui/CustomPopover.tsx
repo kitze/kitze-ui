@@ -1,3 +1,4 @@
+import React from "react";
 import { ReactFC } from "@/types";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/Popover";
 import { cn } from "@/cn";
@@ -22,7 +23,15 @@ export const CustomPopover: ReactFC<CustomPopoverProps> = ({
 }) => {
   return (
     <Popover>
-      <PopoverTrigger className={classNames.trigger}>{trigger}</PopoverTrigger>
+      {React.isValidElement(trigger) ? (
+        <PopoverTrigger asChild className={classNames.trigger}>
+          {trigger}
+        </PopoverTrigger>
+      ) : (
+        <PopoverTrigger type="button" className={classNames.trigger}>
+          {trigger}
+        </PopoverTrigger>
+      )}
       <PopoverContent
         className={cn("w-auto min-w-[200px]", classNames.content)}
         align={align}

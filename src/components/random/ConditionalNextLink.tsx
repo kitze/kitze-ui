@@ -1,20 +1,7 @@
 import React from "react";
 import { ReactFC } from "../../types";
 import { cn } from "@/cn";
-
-let Link: any;
-(async () => {
-  try {
-    const nextLink = await import("next/link");
-    Link = nextLink.default;
-  } catch {
-    Link = ({ href, children, ...props }: any) => (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    );
-  }
-})();
+import { useOptionalKitzeUI } from "@/context/KitzeUIContext";
 
 export interface ConditionalNextLinkClassNames {
   link?: string;
@@ -34,17 +21,28 @@ export const ConditionalNextLink: ReactFC<ConditionalNextLinkProps> = ({
   classNames = {},
   prefetch,
 }) => {
+  const kitzeUI = useOptionalKitzeUI();
+
   if (!href) {
     return <>{children}</>;
   }
 
+  const LinkComponent = kitzeUI?.LinkComponent;
+  if (LinkComponent) {
+    return (
+      <LinkComponent
+        href={href}
+        className={cn(className, classNames.link)}
+        prefetch={prefetch}
+      >
+        {children}
+      </LinkComponent>
+    );
+  }
+
   return (
-    <Link
-      href={href}
-      className={cn(className, classNames.link)}
-      prefetch={prefetch}
-    >
+    <a href={href} className={cn(className, classNames.link)}>
       {children}
-    </Link>
+    </a>
   );
 };

@@ -36,6 +36,7 @@ export interface ModalProps {
   trigger?: React.ReactNode;
   title?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   size?: ModalSize;
@@ -55,9 +56,10 @@ const sizeToMaxWidth: Record<ModalSize, string> = {
 };
 
 export const Modal: ReactFC<ModalProps> = ({
-  trigger = "Open",
+  trigger,
   title,
   children,
+  footer,
   open,
   onOpenChange,
   size = "sm",
@@ -70,9 +72,15 @@ export const Modal: ReactFC<ModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      {trigger && (
+      {trigger !== undefined && trigger !== null && (
         <DialogTrigger asChild>
-          <button className="text-sm font-medium">{trigger}</button>
+          {React.isValidElement(trigger) ? (
+            trigger
+          ) : (
+            <button type="button" className="text-sm font-medium">
+              {trigger}
+            </button>
+          )}
         </DialogTrigger>
       )}
       <DialogContent
@@ -88,6 +96,7 @@ export const Modal: ReactFC<ModalProps> = ({
           </DialogHeader>
         )}
         <div className={cn("py-4", classNames.body)}>{children}</div>
+        {footer}
       </DialogContent>
     </Dialog>
   );

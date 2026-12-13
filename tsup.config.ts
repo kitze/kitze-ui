@@ -1,4 +1,5 @@
 import { defineConfig } from "tsup";
+import { copyFileSync, mkdirSync } from "node:fs";
 
 export default defineConfig({
   entry: ["./index.ts"],
@@ -7,7 +8,12 @@ export default defineConfig({
   sourcemap: false,
   format: ["esm"],
   ignoreWatch: [".storybook", "stories"],
+  banner: {
+    js: '"use client";',
+  },
   external: [
+    "react",
+    "react-dom",
     "next",
     "next/link",
     "react-icons",
@@ -15,4 +21,8 @@ export default defineConfig({
     "vaul",
     "@radix-ui/*",
   ],
+  onSuccess: async () => {
+    mkdirSync("dist", { recursive: true });
+    copyFileSync("src/styles/global.css", "dist/styles.css");
+  },
 });

@@ -61,6 +61,7 @@ export const WithSearchBar: React.FC<WithSearchProps> = ({
             {children}
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => setIsSearching(true)}
                 className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
               >

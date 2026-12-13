@@ -103,6 +103,16 @@ const processNode = (node: ReactNode, size: Size): ReactNode => {
   return node;
 };
 
+const TwemojiAreaContent = ({
+  children,
+  size,
+  className,
+}: {
+  children: ReactNode;
+  size: Size;
+  className?: string;
+}) => <div className={className}>{processNode(children, size)}</div>;
+
 export const TwemojiArea: ReactFC<TwemojiAreaProps> = ({
   children,
   size = "md",
@@ -125,7 +135,9 @@ export const TwemojiArea: ReactFC<TwemojiAreaProps> = ({
         console.warn("TwemojiArea failed to render:", error);
       }}
     >
-      <div className={className}>{processNode(children, size)}</div>
+      <TwemojiAreaContent size={size} className={className}>
+        {children}
+      </TwemojiAreaContent>
     </ErrorBoundary>
   );
 };

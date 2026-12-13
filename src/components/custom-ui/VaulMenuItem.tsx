@@ -1,10 +1,10 @@
+import React from "react";
 import { cn } from "@/cn";
-import { ConditionalWrap } from "../random/ConditionalWrap";
-import Link from "next/link";
 import { useVaul } from "./VaulContext";
 import { IconType } from "react-icons";
 import { ReactFC } from "@/types";
 import { useClickWithConfirm } from "@/hooks/useClickWithConfirm";
+import { useLinkableComponent } from "@/hooks/useLinkableComponent";
 
 export interface VaulMenuItemClassNames {
   root?: string;
@@ -14,9 +14,13 @@ export interface VaulMenuItemClassNames {
 
 export interface VaulMenuItemProps {
   href?: string;
-  icon?: IconType;
-  title: string;
+  external?: boolean;
+  icon?: IconType | React.ComponentType<{ className?: string }> | React.ReactNode;
+  title: React.ReactNode;
   onClick?: () => void;
+  disabled?: boolean;
+  variant?: "default" | "danger";
+  hint?: string;
   iconColorClass?: string;
   classNames?: VaulMenuItemClassNames;
   closeOnClick?: boolean;
@@ -25,73 +29,117 @@ export interface VaulMenuItemProps {
 
 export const VaulMenuItem: ReactFC<VaulMenuItemProps> = ({
   href,
-  icon: Icon,
+  external,
+  icon,
   title,
   onClick,
+  disabled = false,
+  variant = "default",
   iconColorClass,
   classNames = {},
   closeOnClick,
   inlineConfirm,
 }) => {
   const vaulContext = useVaul();
-  const { isConfirming, handleClick, resetConfirm } = useClickWithConfirm({
-    onClick: () => {
-      if (!inlineConfirm || isConfirming) {
-        console.log("VaulMenuItem executing action");
-        if (closeOnClick) {
-          console.log("VaulMenuItem closing menu");
-          vaulContext.close();
-        }
-        onClick?.();
-      } else {
-        console.log("VaulMenuItem skipping action - waiting for confirmation");
-      }
-    },
-    inlineConfirm,
+  const { Component, href: linkHref, linkProps } = useLinkableComponent({
+    href,
+    external,
   });
 
-  const content = (
-    <div
-      className={cn(
-        "h gap-4 p-4",
-        "text-foreground",
-        "active:bg-muted",
-        "touch-manipulation",
-        classNames.root
-      )}
-      onClick={(e) => {
-        console.log("VaulMenuItem div clicked");
-        e.preventDefault();
-        e.stopPropagation();
-        handleClick(e);
-      }}
-      onPointerLeave={resetConfirm}
-    >
-      {Icon && (
+  const { isConfirming, handleClick, resetConfirm } = useClickWithConfirm({
+    onClick: () => {
+      if (closeOnClick) {
+        vaulContext.close();
+      }
+      onClick?.();
+    },
+    inlineConfirm,
+    disabled,
+  });
+
+  const renderIcon = () => {
+    if (!icon) return null;
+    if (typeof icon === "function") {
+      const IconComp = icon as IconType;
+      return <IconComp className="size-5" />;
+    }
+    return icon;
+  };
+
+  const innerContent = (
+    <>
+      {icon && (
         <div
           className={cn(
             "text-xl text-muted-foreground",
+            variant === "danger" && "text-red-400",
             iconColorClass,
             classNames.icon
           )}
         >
-          <Icon className="size-5" />
+          {renderIcon()}
         </div>
       )}
       <span
-        className={cn("text-lg font-medium text-foreground", classNames.title)}
+        className={cn(
+          "text-lg font-medium text-foreground",
+          variant === "danger" && "text-red-400",
+          classNames.title
+        )}
       >
         {isConfirming ? "Sure?" : title}
       </span>
-    </div>
+    </>
   );
 
+  const sharedClassName = cn(
+    "h w-full text-left gap-4 p-4",
+    "text-foreground",
+    !disabled && "active:bg-muted cursor-pointer",
+    disabled && "opacity-40 cursor-not-allowed pointer-events-none",
+    "touch-manipulation",
+    classNames.root
+  );
+
+  if (href && Component) {
+    if (disabled) {
+      return (
+        <span
+          role="menuitem"
+          aria-disabled="true"
+          className={sharedClassName}
+        >
+          {innerContent}
+        </span>
+      );
+    }
+
+    return (
+      <Component
+        href={linkHref}
+        {...linkProps}
+        className={sharedClassName}
+        onClick={(e: React.MouseEvent) => {
+          handleClick(e);
+        }}
+        onPointerLeave={resetConfirm}
+      >
+        {innerContent}
+      </Component>
+    );
+  }
+
   return (
-    <ConditionalWrap
-      condition={!!href}
-      wrap={(children) => <Link href={href!}>{children}</Link>}
+    <button
+      type="button"
+      disabled={disabled}
+      className={sharedClassName}
+      onClick={(e) => {
+        handleClick(e);
+      }}
+      onPointerLeave={resetConfirm}
     >
-      {content}
-    </ConditionalWrap>
+      {innerContent}
+    </button>
   );
 };
